@@ -15,6 +15,7 @@ import {
   Modal,
   KeyboardAvoidingView,
   Platform,
+  Animated,
 } from 'react-native';
 import { Avatar } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -114,18 +115,32 @@ const WebInspiredSearchScreen = ({ navigation }: any) => {
   const [connectionCreator, setConnectionCreator] = useState<Creator | null>(null);
   const [connectingInProgress, setConnectingInProgress] = useState(false);
 
+
+
   const popularTags = [
-    { name: 'UGC creators', icon: 'video' },
-    { name: 'Beauty influencers', icon: 'lipstick' }, 
-    { name: 'Fashion influencers', icon: 'tshirt-crew' },
-    { name: 'Food vloggers', icon: 'food' },
-    { name: 'Travel influencers', icon: 'airplane' },
-    { name: 'Fitness influencers', icon: 'dumbbell' },
-    { name: 'Tech reviewer', icon: 'laptop' },
-    { name: 'Meme creators', icon: 'emoticon-happy' },
-    { name: 'Home decor', icon: 'home' },
-    { name: 'Trusted creators', icon: 'shield-check' },
-    { name: 'Finance influencers', icon: 'currency-inr' },
+    { name: 'UGC Creators', icon: 'camera' },
+    { name: 'Trusted Creators', icon: 'shield-check' },
+    { name: 'Meme Pages', icon: 'emoticon-happy' },
+    { name: 'News & Publishers', icon: 'newspaper' },
+    { name: 'Comedy', icon: 'theater' },
+    { name: 'Tech Reviewers', icon: 'cellphone' },
+    { name: 'Fitness & Health', icon: 'dumbbell' },
+    { name: 'Lifestyle & Living', icon: 'home-heart' },
+    { name: 'Travel & Places', icon: 'airplane' },
+    { name: 'Business & Startups', icon: 'briefcase' },
+    { name: 'Home & Decor', icon: 'home-variant' },
+    { name: 'Gaming', icon: 'gamepad-variant' },
+    { name: 'Food & Kitchen', icon: 'food' },
+    { name: 'Technology', icon: 'laptop' },
+    { name: 'Sports', icon: 'soccer' },
+    { name: 'Finance & Investments', icon: 'currency-inr' },
+    { name: 'Entertainment', icon: 'movie' },
+    { name: 'Education', icon: 'school' },
+    { name: 'Automotive', icon: 'car' },
+    { name: 'Art & Design', icon: 'palette' },
+    { name: 'Pets & Animals', icon: 'dog' },
+    { name: 'Parenting & Kids', icon: 'baby' },
+    { name: 'Celebs & Actors', icon: 'star' },
   ];
 
   useEffect(() => {
@@ -145,6 +160,8 @@ const WebInspiredSearchScreen = ({ navigation }: any) => {
       });
     }
   }, [isDataLoaded]);
+
+
 
   const fetchUserType = async () => {
     try {
@@ -852,7 +869,7 @@ const WebInspiredSearchScreen = ({ navigation }: any) => {
           <MaterialCommunityIcons name="magnify" size={20} color="#6b7280" />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search creators..."
+            placeholder="Find Hindi UGC Creator"
             value={searchQuery}
             onChangeText={setSearchQuery}
             onSubmitEditing={() => handleSearch(searchQuery)}

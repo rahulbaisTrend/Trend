@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   Alert,
   Linking,
+  Platform,
 } from 'react-native';
 import { Avatar } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -51,27 +52,51 @@ const WebInspiredHomeScreen = ({ navigation }: any) => {
     }
   }, [user]);
 
+  // Force wallet refresh when screen is navigated to (for iOS payment returns)
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      if (Platform.OS === 'ios' && user) {
+        console.log('💰 [iOS-NAVIGATION] Screen focused via navigation - checking for payment completion');
+        // Small delay to ensure any payment completion has been processed
+        setTimeout(async () => {
+          const needsRefresh = await PayUPaymentService.checkWalletUpdateNeeded();
+          if (needsRefresh) {
+            console.log('💰 [iOS-NAVIGATION] Payment detected - forcing wallet refresh');
+            await refreshWalletBalance();
+            await PayUPaymentService.clearWalletUpdateFlag();
+          }
+        }, 500);
+      }
+    });
+
+    return unsubscribe;
+  }, [navigation, user]);
+
   // Real-time wallet balance refresh when screen is focused
   useFocusEffect(
     React.useCallback(() => {
       const checkWalletRefresh = async () => {
         try {
+          console.log('💰 [iOS-WALLET-FOCUS] Screen focused, checking wallet refresh needs...');
+          console.log('💰 [iOS-WALLET-FOCUS] Platform:', Platform.OS);
+          
           const walletUpdateNeeded = await PayUPaymentService.checkWalletUpdateNeeded();
           
           if (walletUpdateNeeded) {
-            console.log('💰 HEADER: Wallet update needed - refreshing header balance...');
+            console.log('💰 [iOS-WALLET-FOCUS] Wallet update flag detected - triggering refresh...');
             await refreshWalletBalance();
             await PayUPaymentService.clearWalletUpdateFlag();
           }
+          // Removed aggressive iOS refresh to prevent infinite loop
         } catch (error) {
-          console.error('❌ Error checking wallet refresh:', error);
+          console.error('❌ [iOS-WALLET-FOCUS] Error checking wallet refresh:', error);
         }
       };
 
       if (user) {
         checkWalletRefresh();
       }
-    }, [user])
+    }, [user]) // Removed wallet dependency to prevent infinite loop
   );
 
   // Check for success modal whenever userProfile changes
@@ -377,24 +402,57 @@ const WebInspiredHomeScreen = ({ navigation }: any) => {
   // Real-time wallet balance refresh function
   const refreshWalletBalance = async () => {
     try {
-      const token = await user?.getIdToken();
-      if (!token) return;
+      const token = await user?.getIdToken(true); // Force token refresh
+      if (!token) {
+        console.error('💰 No auth token available for wallet refresh');
+        return;
+      }
 
-      console.log('💰 Refreshing header wallet balance...');
+      console.log('💰 [iOS-WALLET-REFRESH] Starting wallet balance refresh...');
+      console.log('💰 [iOS-WALLET-REFRESH] User ID:', user?.uid);
+      console.log('💰 [iOS-WALLET-REFRESH] Current wallet state:', wallet);
       
-      const walletRes = await makeApiCall('/api/wallets/balance', {
-        headers: { 'Authorization': `Bearer ${token}` }
+      // Add cache busting parameter
+      const cacheBreaker = Date.now();
+      const walletRes = await makeApiCall(`/api/wallets/balance?_t=${cacheBreaker}`, {
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
       });
+
+      console.log('💰 [iOS-WALLET-REFRESH] API response status:', walletRes.status);
 
       if (walletRes.ok) {
         const walletData = await walletRes.json();
+        console.log('💰 [iOS-WALLET-REFRESH] New wallet data from server:', walletData);
+        console.log('💰 [iOS-WALLET-REFRESH] Previous wallet balance:', wallet?.balance);
+        console.log('💰 [iOS-WALLET-REFRESH] New wallet balance:', walletData.balance);
+        
+        // Direct state update - no clearing to prevent render issues
         setWallet(walletData);
-        console.log('✅ Header wallet balance refreshed:', walletData);
+        console.log('✅ [iOS-WALLET-REFRESH] Wallet state updated successfully', walletData);
+        
       } else {
-        console.error('⚠️ Header wallet refresh failed:', walletRes.status);
+        console.error('⚠️ [iOS-WALLET-REFRESH] Wallet refresh failed with status:', walletRes.status);
+        
+        // Try the alternative endpoint as fallback
+        const fallbackRes = await makeApiCall(`/api/wallet?_t=${cacheBreaker}`, {
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Cache-Control': 'no-cache'
+          }
+        });
+        
+        if (fallbackRes.ok) {
+          const walletData = await fallbackRes.json();
+          console.log('✅ [iOS-WALLET-REFRESH] Fallback wallet refresh successful:', walletData);
+          setWallet(walletData);
+        }
       }
     } catch (error) {
-      console.error('❌ Error refreshing header wallet balance:', error);
+      console.error('❌ [iOS-WALLET-REFRESH] Error refreshing wallet balance:', error);
     }
   };
 

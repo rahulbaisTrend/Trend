@@ -84,16 +84,38 @@ export class PayUPaymentService {
   }
 
   /**
+   * Set wallet refresh flag (alias for triggerWalletRefresh for iOS compatibility)
+   */
+  static async setWalletRefreshFlag() {
+    return this.triggerWalletRefresh();
+  }
+
+  /**
    * Create a payment session with the server for PayU
    */
   static async createPaymentSession(coinPackage: CoinPackage): Promise<PaymentSessionResponse> {
     try {
       const user = auth.currentUser;
       if (!user) {
-        throw new Error('User not authenticated');
+        throw new Error('User not authenticated - Please sign in again');
       }
 
+      console.log('[MOBILE-PAYMENT-AUTH] User authenticated:', user.uid);
+      console.log('[MOBILE-PAYMENT-AUTH] Getting fresh Firebase token...');
+      
+      // Force refresh token to ensure it's valid
       const token = await user.getIdToken(true);
+      console.log('[MOBILE-PAYMENT-AUTH] Token obtained, length:', token?.length || 0);
+      
+      const requestPayload = {
+        coins: coinPackage.coins,
+        amount: coinPackage.price,
+        cardId: coinPackage.id || 'mobile_payment',
+        cardName: coinPackage.name
+      };
+      
+      console.log('[MOBILE-PAYMENT-AUTH] Request payload:', requestPayload);
+      console.log('[MOBILE-PAYMENT-AUTH] API URL:', `${API_BASE_URL}/api/wallet/purchase-payu`);
       
       const response = await fetch(`${API_BASE_URL}/api/wallet/purchase-payu`, {
         method: 'POST',
@@ -101,21 +123,43 @@ export class PayUPaymentService {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          coins: coinPackage.coins,
-          amount: coinPackage.price,
-          cardId: coinPackage.id || 'mobile_payment',
-          cardName: coinPackage.name
-        }),
+        body: JSON.stringify(requestPayload),
       });
 
+      console.log('[MOBILE-PAYMENT-AUTH] Response status:', response.status);
+      console.log('[MOBILE-PAYMENT-AUTH] Response headers:', [...response.headers.entries()]);
+
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorText = await response.text();
+        console.error('[MOBILE-PAYMENT-AUTH] Error response:', errorText);
+        
+        if (response.status === 401) {
+          throw new Error('Authentication failed - Please sign out and sign in again');
+        }
+        
+        let errorData;
+        try {
+          errorData = JSON.parse(errorText);
+        } catch (e) {
+          throw new Error(`Server error (${response.status}): ${errorText.substring(0, 100)}`);
+        }
+        
         throw new Error(errorData.message || 'Failed to create PayU payment session');
       }
 
-      const data = await response.json();
-      console.log('✅ PayU payment session created:', data);
+      const responseText = await response.text();
+      console.log('[MOBILE-PAYMENT-AUTH] Raw response:', responseText.substring(0, 500));
+      
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (e) {
+        throw new Error('Server returned invalid response format');
+      }
+      
+      console.log('✅ PayU payment session created successfully:', data);
+      console.log('[MOBILE-PAYMENT-AUTH] Transaction ID from server:', data.txnId);
+      console.log('[MOBILE-PAYMENT-AUTH] Order ID from server:', data.orderId);
       
       return data;
     } catch (error) {
@@ -258,6 +302,67 @@ export class PayUPaymentService {
       return data;
     } catch (error) {
       console.error('❌ Error verifying payment:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Check payment status for iOS app
+   */
+  static async checkPaymentStatus(orderId: string): Promise<{ success: boolean; paymentStatus: string; paymentType: string }> {
+    try {
+      console.log('🔍 Checking payment status for orderId:', orderId);
+      
+      const response = await fetch(`${API_BASE_URL}/api/public/payment/status/${orderId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to check payment status');
+      }
+
+      const data = await response.json();
+      console.log('📊 Payment status result:', data);
+      
+      return data;
+    } catch (error) {
+      console.error('❌ Error checking payment status:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Check live payment status from production server (for iOS real-time monitoring)
+   */
+  static async checkLivePaymentStatus(orderId: string): Promise<{ success: boolean; paymentStatus: string; message?: string; coinsAdded?: number }> {
+    try {
+      console.log('🔍 [iOS-LiveStatus] Checking live payment status for orderId:', orderId);
+      
+      const response = await fetch(`${API_BASE_URL}/api/public/payment/status/${orderId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to check live payment status');
+      }
+
+      const data = await response.json();
+      console.log('✅ [iOS-LiveStatus] Live payment status result:', data);
+      
+      // Trigger wallet refresh if payment was completed
+      if (data.success && data.paymentStatus === 'completed') {
+        await this.triggerWalletRefresh();
+      }
+      
+      return data;
+    } catch (error) {
+      console.error('❌ [iOS-LiveStatus] Error checking live payment status:', error);
       throw error;
     }
   }

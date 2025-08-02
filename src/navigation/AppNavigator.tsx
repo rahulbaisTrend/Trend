@@ -93,7 +93,7 @@ function MainNavigator() {
         <Stack.Screen 
           name="Search" 
           component={WebInspiredSearchScreen} 
-          options={{ title: 'AI Creator Search' }}
+          options={{ title: 'Search Creator' }}
         />
         <Stack.Screen 
           name="Creators" 

@@ -390,6 +390,45 @@ export default function ProfileScreen({ route }: ProfileScreenProps) {
     return true;
   };
 
+  const handleDeleteAccount = async () => {
+    try {
+      const token = await user?.getIdToken();
+      if (!token) {
+        Alert.alert('Error', 'Authentication required. Please sign in again.');
+        return;
+      }
+
+      const response = await fetch(`${API_BASE_URL}/api/auth/delete-account`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        Alert.alert(
+          'Account Deleted',
+          'Your account has been permanently deleted. You will be signed out.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                logout();
+              },
+            },
+          ]
+        );
+      } else {
+        const errorData = await response.json();
+        Alert.alert('Error', errorData.message || 'Failed to delete account. Please try again.');
+      }
+    } catch (error) {
+      console.error('[PROFILE] Account deletion error:', error);
+      Alert.alert('Error', 'Network error. Please check your connection and try again.');
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -803,6 +842,50 @@ export default function ProfileScreen({ route }: ProfileScreenProps) {
         </Button>
       )}
 
+      {/* Account Deletion */}
+      <Card style={[styles.card, styles.dangerCard]}>
+        <Card.Content>
+          <Text style={styles.dangerWarningText}>
+            Once you delete your account, there is no going back. All your data will be permanently removed including:
+          </Text>
+          <View style={styles.dangerWarningList}>
+            <Text style={styles.dangerWarningItem}>• Creator profile and portfolio information</Text>
+            <Text style={styles.dangerWarningItem}>• All business connections and earnings</Text>
+            <Text style={styles.dangerWarningItem}>• Submitted proposals and contracts</Text>
+            <Text style={styles.dangerWarningItem}>• Wallet balance and transaction history</Text>
+            <Text style={styles.dangerWarningItem}>• Content collaborations and reviews</Text>
+          </View>
+          
+          <Button
+            mode="contained"
+            onPress={() => {
+              Alert.alert(
+                'Delete Account',
+                'This action cannot be undone. All your creator data, connections, earnings, and wallet balance will be permanently deleted.\n\nAre you absolutely sure you want to delete your account?',
+                [
+                  {
+                    text: 'Cancel',
+                    style: 'cancel',
+                  },
+                  {
+                    text: 'Delete Forever',
+                    style: 'destructive',
+                    onPress: () => handleDeleteAccount(),
+                  },
+                ]
+              );
+            }}
+            style={styles.deleteAccountButton}
+            labelStyle={styles.deleteAccountButtonText}
+            icon="delete-forever"
+            buttonColor="#ef4444"
+            textColor="#ffffff"
+          >
+            Delete Account Forever
+          </Button>
+        </Card.Content>
+      </Card>
+
       {/* Logout Button */}
       <View style={styles.logoutContainer}>
         <Button
@@ -1062,5 +1145,40 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#dc2626',
+  },
+  dangerCard: {
+    borderColor: '#ef4444',
+    borderWidth: 2,
+    backgroundColor: '#fef2f2',
+  },
+  dangerSectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#ef4444',
+    marginBottom: 12,
+  },
+  dangerWarningText: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 12,
+    lineHeight: 20,
+  },
+  dangerWarningList: {
+    marginBottom: 20,
+    paddingLeft: 8,
+  },
+  dangerWarningItem: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 6,
+    lineHeight: 18,
+  },
+  deleteAccountButton: {
+    borderRadius: 8,
+    paddingVertical: 8,
+  },
+  deleteAccountButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });

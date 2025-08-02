@@ -59,10 +59,12 @@ const STEPS = [
 ];
 
 const NICHES = [
-  'Beauty & Fashion', 'Food & Lifestyle', 'Travel & Adventure', 'Fitness & Health',
-  'Technology', 'Gaming', 'Comedy & Entertainment', 'Education', 'Photography',
-  'Music & Dance', 'Sports', 'Parenting', 'Business & Finance', 'Art & Design',
-  'DIY & Crafts', 'Pets & Animals'
+  'Art & Design', 'Automotive', 'Beauty & Fashion', 'Comedy', 'Education', 
+  'Entertainment', 'Finance & Investments', 'Fitness & Health', 'Food & Kitchen', 
+  'Gaming', 'Lifestyle', 'Lifestyle & Living', 'News & Publishers', 'Parenting & Kids', 
+  'Pets & Animals', 'Photography & Videography', 'Politics & Social', 'Social & politics', 
+  'Sports', 'Tech Reviewer', 'Technology', 'Travel & Places', 'UGC Creator', 
+  '⁠Business & Startups', '⁠Celebs & Actors', '⁠Home & Decor'
 ];
 
 const INDIAN_LANGUAGES = [

@@ -49,15 +49,32 @@ export default function NextGenSearchScreen({ navigation }: NextGenSearchScreenP
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [fadeAnim] = useState(new Animated.Value(0));
 
+  // 🚨 CRITICAL UPDATE - JANUARY 29, 2025 - ALL 23 NICHE CATEGORIES IN USER REQUESTED ORDER
+  // If you still see old categories, force close Expo Go app and restart
   const popularSearches = [
-    { name: 'Beauty Influencers', icon: 'face-woman', color: '#ec4899', category: 'beauty' },
-    { name: 'Tech Reviewers', icon: 'cellphone', color: '#3b82f6', category: 'tech' },
-    { name: 'Food Vloggers', icon: 'food', color: '#f59e0b', category: 'food' },
-    { name: 'Fashion Creators', icon: 'tshirt-crew', color: '#8b5cf6', category: 'fashion' },
-    { name: 'Travel Influencers', icon: 'airplane', color: '#10b981', category: 'travel' },
-    { name: 'Fitness Trainers', icon: 'dumbbell', color: '#ef4444', category: 'fitness' },
     { name: 'UGC Creators', icon: 'camera', color: '#06b6d4', category: 'ugc' },
     { name: 'Trusted Creators', icon: 'shield-check', color: '#84cc16', category: 'verified' },
+    { name: 'Meme Pages', icon: 'emoticon-happy', color: '#f59e0b', category: 'meme' },
+    { name: 'News & Publishers', icon: 'newspaper', color: '#ef4444', category: 'news' },
+    { name: 'Comedy', icon: 'theater', color: '#f97316', category: 'comedy' },
+    { name: 'Tech Reviewers', icon: 'cellphone', color: '#3b82f6', category: 'tech' },
+    { name: 'Fitness & Health', icon: 'dumbbell', color: '#ef4444', category: 'fitness' },
+    { name: 'Lifestyle & Living', icon: 'home-heart', color: '#ec4899', category: 'lifestyle' },
+    { name: 'Travel & Places', icon: 'airplane', color: '#10b981', category: 'travel' },
+    { name: 'Business & Startups', icon: 'briefcase', color: '#6366f1', category: 'business' },
+    { name: 'Home & Decor', icon: 'home-variant', color: '#8b5cf6', category: 'home' },
+    { name: 'Gaming', icon: 'gamepad-variant', color: '#06b6d4', category: 'gaming' },
+    { name: 'Food & Kitchen', icon: 'food', color: '#f59e0b', category: 'food' },
+    { name: 'Technology', icon: 'laptop', color: '#3b82f6', category: 'technology' },
+    { name: 'Sports', icon: 'soccer', color: '#22c55e', category: 'sports' },
+    { name: 'Finance & Investments', icon: 'currency-inr', color: '#059669', category: 'finance' },
+    { name: 'Entertainment', icon: 'movie', color: '#dc2626', category: 'entertainment' },
+    { name: 'Education', icon: 'school', color: '#7c3aed', category: 'education' },
+    { name: 'Automotive', icon: 'car', color: '#374151', category: 'automotive' },
+    { name: 'Art & Design', icon: 'palette', color: '#ec4899', category: 'art' },
+    { name: 'Pets & Animals', icon: 'dog', color: '#f97316', category: 'pets' },
+    { name: 'Parenting & Kids', icon: 'baby', color: '#8b5cf6', category: 'parenting' },
+    { name: 'Celebs & Actors', icon: 'star', color: '#fbbf24', category: 'celebs' },
   ];
 
   const filterOptions = [
@@ -82,7 +99,7 @@ export default function NextGenSearchScreen({ navigation }: NextGenSearchScreenP
     setLoading(true);
     try {
       const token = await user?.getIdToken();
-      const response = await fetch('https://trendcollab.replit.app/api/search', {
+      const response = await fetch('https://trendcollab.com/api/search', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -294,21 +311,28 @@ export default function NextGenSearchScreen({ navigation }: NextGenSearchScreenP
           <View style={styles.popularSection}>
             <Text style={styles.popularTitle}>Popular Searches</Text>
             <Text style={styles.popularSubtitle}>Discover trending creator categories</Text>
-            <View style={styles.popularGrid}>
+            <Text style={styles.itemCountDebug}>🚨 JAN 29 UPDATE: Total items: {popularSearches.length} - Timestamp: {Date.now()}</Text>
+            <ScrollView 
+              style={styles.popularScrollContainer}
+              showsVerticalScrollIndicator={true}
+              nestedScrollEnabled={true}
+            >
               {popularSearches.map((search, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={[styles.popularCard, { borderLeftColor: search.color }]}
-                  onPress={() => handlePopularSearch(search.name)}
-                >
-                  <View style={[styles.popularIcon, { backgroundColor: search.color + '20' }]}>
-                    <MaterialCommunityIcons name={search.icon as any} size={28} color={search.color} />
-                  </View>
-                  <Text style={styles.popularText}>{search.name}</Text>
-                  <MaterialCommunityIcons name="chevron-right" size={20} color="#9ca3af" />
-                </TouchableOpacity>
+                <View key={`${search.name}-${index}`} style={{ marginBottom: 12 }}>
+                  <TouchableOpacity
+                    style={[styles.popularCard, { borderLeftColor: search.color }]}
+                    onPress={() => handlePopularSearch(search.name)}
+                  >
+                    <View style={[styles.popularIcon, { backgroundColor: search.color + '20' }]}>
+                      <MaterialCommunityIcons name={search.icon as any} size={28} color={search.color} />
+                    </View>
+                    <Text style={styles.popularText}>{search.name}</Text>
+                    <MaterialCommunityIcons name="chevron-right" size={20} color="#9ca3af" />
+                  </TouchableOpacity>
+                  <Text style={styles.debugItemText}>Item {index + 1}: {search.name} (Icon: {search.icon})</Text>
+                </View>
               ))}
-            </View>
+            </ScrollView>
           </View>
         )}
 
@@ -505,6 +529,23 @@ const styles = StyleSheet.create({
     color: '#6b7280',
     fontWeight: '500',
     marginBottom: 24,
+  },
+  popularScrollContainer: {
+    maxHeight: 600,
+  },
+  itemCountDebug: {
+    fontSize: 14,
+    color: '#dc2626',
+    fontWeight: 'bold',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  debugItemText: {
+    fontSize: 12,
+    color: '#6b7280',
+    fontStyle: 'italic',
+    marginTop: 4,
+    paddingLeft: 20,
   },
   popularGrid: {
     gap: 12,

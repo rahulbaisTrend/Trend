@@ -199,7 +199,7 @@ export default function UltraModernSearchScreen({ navigation, route }: UltraMode
           <MaterialCommunityIcons name="arrow-left" size={24} color="#ffffff" />
         </TouchableOpacity>
         <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>AI Creator Search</Text>
+          <Text style={styles.headerTitle}>Search Creator</Text>
           <Text style={styles.headerSubtitle}>Discover talent with intelligence</Text>
         </View>
       </View>

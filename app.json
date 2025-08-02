@@ -2,9 +2,13 @@
   "expo": {
     "name": "TrendCollab Mobile",
     "slug": "trendcollab-mobile",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "sdkVersion": "53.0.0",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "splash": {
@@ -18,9 +22,45 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.trendcollab.mobile",
+      "scheme": "trendcollab",
       "infoPlist": {
         "NSCameraUsageDescription": "This app needs access to camera to take profile photos.",
-        "NSPhotoLibraryUsageDescription": "This app needs access to photo library to select profile photos."
+        "NSPhotoLibraryUsageDescription": "This app needs access to photo library to select profile photos.",
+        "LSApplicationQueriesSchemes": [
+          "phonepe",
+          "paytm",
+          "googlepay",
+          "gpay",
+          "tez",
+          "bhim",
+          "credpay",
+          "icici",
+          "myairtel",
+          "payzapp",
+          "axismobile",
+          "freecharge",
+          "slice-upi",
+          "olamoney",
+          "sbiyono",
+          "kmb",
+          "phonepe",
+          "paytm",
+          "googlepay",
+          "gpay",
+          "tez",
+          "bhim",
+          "credpay",
+          "icici",
+          "myairtel",
+          "payzapp",
+          "axismobile",
+          "freecharge",
+          "slice-upi",
+          "olamoney",
+          "sbiyono",
+          "kmb"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -29,6 +69,7 @@
         "backgroundColor": "#FF4336"
       },
       "package": "com.trendcollab.mobile",
+      "versionCode": 3,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -38,6 +79,11 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": []
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "0608d003-557e-4e81-b366-818acad71a53"
+      }
+    }
   }
 }

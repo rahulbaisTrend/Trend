@@ -51,7 +51,7 @@ export default function SearchScreen({ navigation }: SearchScreenProps) {
       
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>AI Creator Search</Text>
+        <Text style={styles.headerTitle}>Search Creator</Text>
         <Text style={styles.headerSubtitle}>Find creators with AI</Text>
       </View>
 

@@ -167,7 +167,7 @@ export default function CampaignsScreen({ navigation }: CampaignsScreenProps) {
   const [selectedLanguage, setSelectedLanguage] = useState('');
   const [selectedNiche, setSelectedNiche] = useState('');
   const [languages] = useState(['Hindi', 'English', 'Marathi', 'Bengali', 'Tamil', 'Telugu', 'Gujarati', 'Kannada', 'Malayalam', 'Punjabi', 'Urdu', 'Odia']);
-  const [niches] = useState(['Beauty & Fashion', 'Food & Cooking', 'Travel & Tourism', 'Tech & Gadgets', 'Fitness & Health', 'Comedy & Entertainment', 'Gaming', 'Education', 'Lifestyle', 'Business & Finance', 'Parenting', 'Music & Dance', 'Art & Craft', 'Sports', 'Photography', 'Fashion']);
+  const [niches] = useState(['Art & Design', 'Automotive', 'Beauty & Fashion', 'Comedy', 'Education', 'Entertainment', 'Finance & Investments', 'Fitness & Health', 'Food & Kitchen', 'Gaming', 'Lifestyle', 'Lifestyle & Living', 'News & Publishers', 'Parenting & Kids', 'Pets & Animals', 'Photography & Videography', 'Politics & Social', 'Social & politics', 'Sports', 'Tech Reviewer', 'Technology', 'Travel & Places', 'UGC Creator', '⁠Business & Startups', '⁠Celebs & Actors', '⁠Home & Decor']);
 
   const fetchRFPs = async (pageNum: number = 1, loadMore: boolean = false) => {
     if (!user) return;

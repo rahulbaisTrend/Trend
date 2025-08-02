@@ -9,6 +9,7 @@ import {
   Alert,
   ActivityIndicator,
   Linking,
+  Platform,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
@@ -162,15 +163,29 @@ const AddCoinsScreen: React.FC = () => {
   };
 
   const handlePaymentSuccess = async (coins: number) => {
-    console.log('✅ Payment successful, received coins:', coins);
+    console.log('✅ [AddCoinsScreen] Payment successful, received coins:', coins);
     
-    // Refresh wallet balance and coin cards
+    // Trigger wallet refresh flags for dashboard header FIRST
+    console.log('🚀 [AddCoinsScreen] Triggering wallet refresh flags...');
+    await PayUPaymentService.triggerWalletRefresh();
+    await PayUPaymentService.setWalletRefreshFlag();
+    
+    // Add single delayed trigger for iOS reliability (reduced to prevent loops)
+    if (Platform.OS === 'ios') {
+      console.log('📱 [AddCoinsScreen] iOS detected - setting delayed refresh trigger');
+      setTimeout(() => {
+        PayUPaymentService.setWalletRefreshFlag();
+        console.log('📱 [AddCoinsScreen] iOS delayed wallet refresh flag set');
+      }, 1000);
+    }
+    
+    // Refresh wallet balance and coin cards locally
     await Promise.all([
       loadWalletBalance(),
       loadCoinCards()
     ]);
     
-    console.log('💰 Wallet balance refreshed after payment completion');
+    console.log('💰 [AddCoinsScreen] Wallet balance refreshed after payment completion');
     
     // Show success message
     Alert.alert(
@@ -180,9 +195,21 @@ const AddCoinsScreen: React.FC = () => {
     );
   };
 
-  const handlePaymentModalClose = () => {
+  const handlePaymentModalClose = async () => {
     setPaymentModalVisible(false);
     setSelectedCoinPackage(null);
+    
+    // Trigger wallet refresh when modal closes (in case payment completed)
+    console.log('🔄 [AddCoinsScreen] Payment modal closing - triggering wallet refresh');
+    await PayUPaymentService.triggerWalletRefresh();
+    
+    // Simplified iOS trigger to prevent refresh loops
+    if (Platform.OS === 'ios') {
+      setTimeout(() => {
+        console.log('📱 [AddCoinsScreen] iOS modal close wallet refresh trigger');
+        PayUPaymentService.setWalletRefreshFlag();
+      }, 500);
+    }
   };
 
   const formatPrice = (price: number) => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   StatusBar,
   Platform,
   AppState,
+  Animated,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -73,6 +74,18 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const [isConnected, setIsConnected] = useState(true);
   const [isDataSyncing, setIsDataSyncing] = useState(false);
   const [lastNotificationCheck, setLastNotificationCheck] = useState(0);
+  
+  // Animated search placeholder
+  const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
+  const placeholderAnimation = useRef(new Animated.Value(0)).current;
+  const placeholders = [
+    'Find UGC Creators',
+    'Find Gujarati Creators', 
+    'Find Meme Pages',
+    'Find Fashion Influencers',
+    'Find Tech Reviewers',
+    'Find Food Bloggers'
+  ];
 
   const fetchDashboardData = useCallback(async (showLoading = true, forceRefresh = false) => {
     if (!user) return;
@@ -315,6 +328,45 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     }
   }, [userProfile]);
 
+  // Animated placeholder effect
+  useEffect(() => {
+    console.log('🔄 [ANIMATED-SEARCH] Starting animation effect...');
+    
+    const animatePlaceholder = () => {
+      console.log('🔄 [ANIMATED-SEARCH] Animating placeholder, current index:', currentPlaceholderIndex);
+      
+      // Slide up animation
+      Animated.timing(placeholderAnimation, {
+        toValue: -30,
+        duration: 400,
+        useNativeDriver: true,
+      }).start(() => {
+        // Change text
+        setCurrentPlaceholderIndex((prevIndex) => {
+          const nextIndex = (prevIndex + 1) % placeholders.length;
+          console.log('🔄 [ANIMATED-SEARCH] Changing text to:', placeholders[nextIndex]);
+          return nextIndex;
+        });
+        
+        // Reset position to bottom and slide in
+        placeholderAnimation.setValue(30);
+        Animated.timing(placeholderAnimation, {
+          toValue: 0,
+          duration: 400,
+          useNativeDriver: true,
+        }).start();
+      });
+    };
+
+    const interval = setInterval(animatePlaceholder, 3000); // Change every 3 seconds
+    console.log('🔄 [ANIMATED-SEARCH] Animation interval set, ID:', interval);
+    
+    return () => {
+      console.log('🔄 [ANIMATED-SEARCH] Cleaning up animation interval');
+      clearInterval(interval);
+    };
+  }, []);
+
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
     console.log('🔄 Pull-to-refresh triggered, forcing cache refresh...');
@@ -456,20 +508,36 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       >
         {/* AI Search Section */}
         <View style={styles.searchSection}>
-          <Text style={styles.searchTitle}>AI Creator Search</Text>
-          <Searchbar
-            placeholder="Search creators with AI..."
-            onChangeText={setSearchQuery}
-            value={searchQuery}
-            style={styles.searchBar}
-            inputStyle={styles.searchInput}
-            iconColor="#dc2626"
-            onSubmitEditing={() => {
-              if (searchQuery.trim()) {
-                navigation.navigate('Search', { query: searchQuery });
-              }
-            }}
-          />
+          <Text style={styles.searchTitle}>Search Creator</Text>
+          <View style={styles.animatedSearchContainer}>
+            {!searchQuery && (
+              <View style={styles.animatedPlaceholderContainer}>
+                <Animated.Text 
+                  style={[
+                    styles.animatedPlaceholder,
+                    {
+                      transform: [{ translateY: placeholderAnimation }]
+                    }
+                  ]}
+                >
+                  {placeholders[currentPlaceholderIndex]}
+                </Animated.Text>
+              </View>
+            )}
+            <Searchbar
+              placeholder="Find UGC Creators"
+              onChangeText={setSearchQuery}
+              value={searchQuery}
+              style={styles.searchBar}
+              inputStyle={styles.searchInput}
+              iconColor="#dc2626"
+              onSubmitEditing={() => {
+                if (searchQuery.trim()) {
+                  navigation.navigate('Search', { query: searchQuery });
+                }
+              }}
+            />
+          </View>
         </View>
 
         {/* Wallet Section */}
@@ -789,6 +857,29 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     fontSize: 16,
+  },
+  animatedSearchContainer: {
+    position: 'relative',
+    height: 56, // Fixed height for proper positioning
+  },
+  animatedPlaceholderContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    paddingLeft: 48, // Account for search icon
+    paddingRight: 16,
+    zIndex: 10, // Higher z-index to appear above SearchBar
+    overflow: 'hidden',
+    pointerEvents: 'none',
+  },
+  animatedPlaceholder: {
+    fontSize: 16,
+    color: '#9ca3af',
+    fontWeight: '400',
+    backgroundColor: 'transparent',
   },
   walletCard: {
     margin: 16,
